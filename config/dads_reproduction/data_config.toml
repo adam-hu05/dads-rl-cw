@@ -1,0 +1,9 @@
+# Single published benchmark condition: setting 1.1, Annthyroid, c=0.1.
+[repro-annthyroid.DATA]
+DATASETS = ["annthyroid"]
+SEEDS = [1, 20, 42, 50, 99, 101, 135, 145, 165, 200]
+
+[repro-annthyroid.SEMI_SUPERVISED_SETTING]
+ANOMALIES_FRACTION = [0.1]
+COMTAINATION_RATIO = [0.1]
+NORMALIES_RATIO = [0]

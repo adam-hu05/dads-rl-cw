@@ -3,3 +3,11 @@
 .idea
 __pycache__/
 *.py[cod]
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Coursework reference documents
+Coursework\ Brief*.pdf
+*DADS*.pdf

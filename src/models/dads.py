@@ -1,12 +1,15 @@
 from src.models.module.dads.SAC import SAC
 from src.models.module.dads.Trainer import Trainer
 from src.models.module.dads.anomaly_detection import ad
+from src.models.module.dads.Utility_Functions import set_random_seeds
 
 
 class DADS(object):
-    def __init__(self, config, dataset_name):
+    def __init__(self, config, dataset_name, seed=None):
         """Init DADS instance."""
         self.parameter = config
+        if seed is not None:
+            set_random_seeds(seed)
 
     def train(self, train_df, valid_df, black_len, white_len, contamination, dataset_name, ground_truth):
         AGENT = SAC

@@ -48,12 +48,17 @@ parser.add_argument('--learning_rate', type=float)
 parser.add_argument('--model', type=str, default="dads")
 parser.add_argument('--setting', type=str, default="1-1")
 parser.add_argument('--test_label', type=str)
+parser.add_argument('--config_dir', type=str)
+parser.add_argument('--results_dir', type=str, default="./results")
 
 args = parser.parse_args()
 MODEL_NAME = args.model
 setting = args.setting
 
-CONFIG_LIST = glob.glob("./config/{}/*.toml".format(MODEL_NAME))
+config_dir = args.config_dir or "./config/{}".format(MODEL_NAME)
+CONFIG_LIST = glob.glob(os.path.join(config_dir, "*.toml"))
+if not CONFIG_LIST:
+    parser.error("No TOML configuration files found in {}".format(config_dir))
 CONFIG = toml.load(CONFIG_LIST)
 
 change_str = MODEL_NAME + "_" + setting
@@ -65,14 +70,14 @@ for item in vars(args):
         CONFIG["Agent"]["Actor"]["learning_rate"] = getattr(args, item)
         CONFIG["Agent"]["Critic"]["learning_rate"] = getattr(args, item)
         change_str = change_str + "_" + str(item) + "_" + str(getattr(args, item))
-    elif getattr(args, item) is not None and item != "model" and item != "setting":
+    elif getattr(args, item) is not None and item not in (
+            "model", "setting", "config_dir", "results_dir", "test_label"):
         CONFIG["Environment"][str(item)] = getattr(args, item)
         change_str = change_str + "_" + str(item) + "_" + str(getattr(args, item))
 
 print(change_str)
 
-if not os.path.exists("./results"):
-    os.makedirs("./results")
+os.makedirs(args.results_dir, exist_ok=True)
 ## Hyperparameter
 
 ## 10% of TOTAL black train data are labeled
@@ -219,7 +224,7 @@ def baseline():
         current_time = now.strftime("%H:%M:%S")
         print(current_time)
 
-        results_df.to_csv("./results/{}.csv".format(change_str), index=False)
+        results_df.to_csv(os.path.join(args.results_dir, "{}.csv".format(change_str)), index=False)
 
     print(change_str)
 
